@@ -1,0 +1,32 @@
+# =========================
+# Vault local environment
+# =========================
+
+# Vault storage files
+vault/file/
+vault/logs/
+
+# Vault init keys and sensitive config
+vault/config/init-keys.json
+vault/config/*.hcl
+vault/config/*.json
+
+# Backup or temp files
+*.bak
+*.tmp
+*.swp
+*.log
+
+# Docker specific
+*.pid
+*.env
+docker-compose.override.yml
+
+# IDE / editor configs
+.vscode/
+.idea/
+*.iml
+
+# System files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,54 @@
+services:
+  vault:
+    image: hashicorp/vault:latest
+    container_name: vault
+    restart: unless-stopped
+    cap_add:
+      - IPC_LOCK
+    ports:
+      - "8200:8200"
+    environment:
+      VAULT_LOCAL_CONFIG: |
+        {
+          "ui": true,
+          "listener": [{
+            "tcp": {
+              "address": "0.0.0.0:8200",
+              "tls_disable": true
+            }
+          }],
+          "storage": {
+            "file": {
+              "path": "/vault/file"
+            }
+          },
+          "default_lease_ttl": "168h",
+          "max_lease_ttl": "720h"
+        }
+      VAULT_ADDR: "http://0.0.0.0:8200"
+      VAULT_DEV_ROOT_TOKEN_ID: "root"
+    volumes:
+      - ./vault/file:/vault/file
+      - ./vault/logs:/vault/logs
+      - ./vault/config:/vault/config
+    command: server
+
+  vault-init:
+    image: hashicorp/vault:latest
+    container_name: vault-init
+    depends_on:
+      - vault
+    entrypoint: >
+      sh -c "
+        sleep 5 &&
+        echo 'Initializing Vault...' &&
+        vault operator init -key-shares=1 -key-threshold=1 -format=json > /vault/config/init-keys.json &&
+        echo 'Unsealing Vault...' &&
+        vault operator unseal $(jq -r '.unseal_keys_b64[0]' /vault/config/init-keys.json) &&
+        echo 'Vault initialized and unsealed successfully.'
+      "
+    environment:
+      VAULT_ADDR: "http://vault:8200"
+    volumes:
+      - ./vault/config:/vault/config
+    restart: "no"
