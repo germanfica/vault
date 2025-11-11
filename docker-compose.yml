@@ -40,7 +40,8 @@ services:
       - vault
     entrypoint: >
       sh -c "
-        sleep 5 &&
+        apk add --no-cache jq curl &&
+        sleep 10 &&
         echo 'Initializing Vault...' &&
         vault operator init -key-shares=1 -key-threshold=1 -format=json > /vault/config/init-keys.json &&
         echo 'Unsealing Vault...' &&
